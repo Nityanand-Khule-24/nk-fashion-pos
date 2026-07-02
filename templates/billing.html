@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}Billing Terminal | NK Fashion POS{% endblock %}
+{% block page_title %}Billing Counter Terminal{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- 🔍 Left Column: Product Selection & Active Cart -->
+    <div class="col-12 col-xl-8">
+        <!-- Live Product Search Bar Card -->
+        <div class="card card-custom p-4 mb-4">
+            <div class="row g-3 align-items-center">
+                <div class="col-12 col-md-6">
+                    <label class="form-label text-secondary small fw-semibold">Scan Barcode / Search Product Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="product-search" class="form-control bg-light border-start-0" placeholder="Type name or scan e.g. Blue Shirt...">
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label text-secondary small fw-semibold">Variant Size</label>
+                    <select id="variant-size" class="form-select bg-light">
+                        <option value="S">S</option>
+                        <option value="M">M</option>
+                        <option value="L" selected>L</option>
+                        <option value="XL">XL</option>
+                        <option value="XXL">XXL</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label text-secondary small fw-semibold">&nbsp;</label>
+                    <button id="add-item-btn" class="btn btn-primary-custom w-100">
+                        <i class="fa-solid fa-plus me-1"></i> Add Item
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Cart Items Table -->
+        <div class="card card-custom p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-cart-shopping me-2 text-muted"></i> Active Cart Items</h6>
+                <button id="clear-cart-btn" class="btn btn-sm btn-outline-danger border-0 small"><i class="fa-solid fa-trash-can me-1"></i> Clear All</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle" id="cart-table">
+                    <thead class="table-light text-muted small text-uppercase">
+                        <tr>
+                            <th>Item Details</th>
+                            <th class="text-center">Size</th>
+                            <th class="text-end">Base Price</th>
+                            <th class="text-center" style="width: 130px;">Qty</th>
+                            <th class="text-end">Tax (GST)</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-center"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart-tbody">
+                        <!-- Items injected dynamically via JavaScript -->
+                        <tr id="empty-cart-row">
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-basket-shopping fa-3x mb-3 text-light-hover d-block"></i>
+                                Scan items or use the search field above to build an active invoice cart.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 💳 Right Column: Customer Details, Calculations & Payment -->
+    <div class="col-12 col-xl-4">
+        <!-- Customer Association Block -->
+        <div class="card card-custom p-4 mb-4">
+            <h6 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-user-tag me-2 text-muted"></i> Customer Attachment</h6>
+            <div class="mb-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-phone"></i></span>
+                    <input type="text" id="customer-phone" class="form-control bg-light border-start-0" placeholder="Mobile Number (10 digits)">
+                </div>
+            </div>
+            <div>
+                <input type="text" id="customer-name" class="form-control bg-light" placeholder="Customer Full Name (Optional)">
+            </div>
+        </div>
+
+        <!-- Ledger Financial Breakdown Summary Card -->
+        <div class="card card-custom p-4 shadow-sm border-0">
+            <h6 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-calculator me-2 text-muted"></i> Transaction Ledger</h6>
+            
+            <div class="d-flex justify-content-between mb-2.5 text-muted small">
+                <span>Subtotal (Before Tax)</span>
+                <span id="summary-subtotal">₹0.00</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2.5 text-muted small align-items-center">
+                <span>Discount Applied (₹)</span>
+                <input type="number" id="discount-input" class="form-control form-control-sm text-end bg-light border-0 fw-medium p-1 text-danger" style="width: 80px; border-radius: var(--radius-sm);" value="0" min="0">
+            </div>
+            <div class="d-flex justify-content-between mb-3 text-muted small">
+                <span>Estimated GST Amount (18%)</span>
+                <span id="summary-gst">₹0.00</span>
+            </div>
+            
+            <hr class="text-muted opacity-25">
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <span class="fw-bold text-dark fs-5">Grand Total</span>
+                <span class="fw-bold text-primary fs-4" id="summary-grand-total" style="color: var(--primary-color) !important;">₹0.00</span>
+            </div>
+
+            <!-- Payment Methods Segment -->
+            <label class="form-label text-secondary small fw-semibold mb-2">Select Payment Mode</label>
+            <div class="row g-2 mb-4" id="payment-group">
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="payment_mode" id="pay-cash" value="Cash" checked>
+                    <label class="btn btn-outline-secondary w-100 py-2.5 small d-flex flex-column align-items-center gap-1" for="pay-cash">
+                        <i class="fa-solid fa-money-bill-wave"></i> Cash
+                    </label>
+                </div>
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="payment_mode" id="pay-upi" value="UPI">
+                    <label class="btn btn-outline-secondary w-100 py-2.5 small d-flex flex-column align-items-center gap-1" for="pay-upi">
+                        <i class="fa-solid fa-qrcode"></i> UPI / App
+                    </label>
+                </div>
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="payment_mode" id="pay-card" value="Card">
+                    <label class="btn btn-outline-secondary w-100 py-2.5 small d-flex flex-column align-items-center gap-1" for="pay-card">
+                        <i class="fa-solid fa-credit-card"></i> Card
+                    </label>
+                </div>
+            </div>
+
+            <!-- Invoice Submission Button Action -->
+            <button id="generate-invoice-btn" class="btn btn-success w-100 py-3 fw-bold rounded shadow-sm fs-6" style="background-color: var(--success-color); border:none;">
+                <i class="fa-solid fa-receipt me-2"></i> Commit & Print Invoice
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 🖨️ Thermal Receipt Print Template Container (Hidden on Screen via CSS) -->
+<!-- 🖨️ Thermal Receipt Print Template Container (Cleaned of d-none) -->
+<div id="thermal-receipt-print-area">
+    <div class="receipt-header">
+        <h2>NK FASHION</h2>
+        <p>123 Retail Lane, Fashion Hub</p>
+        <p>Phone: +91 98765 43210</p>
+        <div class="line-break"></div>
+        <p><strong>INVOICE:</strong> <span id="rec-bill-number"></span></p>
+        <p><strong>Date:</strong> <span id="rec-date"></span></p>
+        <p><strong>Customer:</strong> <span id="rec-customer"></span></p>
+    </div>
+    
+    <div class="line-break"></div>
+    
+    <table class="receipt-table">
+        <thead>
+            <tr>
+                <th>Item / Size</th>
+                <th class="text-center">Qty</th>
+                <th class="text-end">Total</th>
+            </tr>
+        </thead>
+        <tbody id="rec-items-tbody">
+            <!-- Dynamic rows injected here -->
+        </tbody>
+    </table>
+    
+    <div class="line-break"></div>
+    
+    <div class="receipt-totals">
+        <div class="total-row"><span>Subtotal:</span><span id="rec-subtotal"></span></div>
+        <div class="total-row"><span>GST Amount:</span><span id="rec-gst"></span></div>
+        <div class="total-row"><span>Discount:</span><span id="rec-discount"></span></div>
+        <div class="total-row grand-total"><span>GRAND TOTAL:</span><span id="rec-grand-total"></span></div>
+    </div>
+    
+    <div class="line-break"></div>
+    
+    <div class="receipt-footer">
+        <p>Payment Mode: <span id="rec-payment"></span></p>
+        <p class="thanks">Thank You for Shopping! ✨</p>
+        <p>Exchange valid within 7 days with bill.</p>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<!-- Ensure this exact line is used to link your javascript asset -->
+<script src="{{ url_for('static', filename='js/billing.js') }}?v=1.0.1"></script>
+{% endblock %}

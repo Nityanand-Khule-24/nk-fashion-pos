@@ -1,0 +1,88 @@
+/* --- Root Design Tokens --- */
+:root {
+    --primary-color: #1E3A8A;
+    --success-color: #16A34A;
+    --warning-color: #F59E0B;
+    --danger-color: #DC2626;
+    --bg-color: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --text-dark: #0F172A;
+    --text-muted: #64748B;
+    --sidebar-width: 260px;
+    --radius-lg: 15px;
+    --radius-sm: 8px;
+}
+
+/* --- Global Reset & Resets --- */
+body {
+    background-color: var(--bg-color);
+    color: var(--text-dark);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+}
+
+/* --- Custom Scrollbar for Modern App Aesthetic --- */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+/* --- Reusable Utility Classes --- */
+.card-custom {
+    background: var(--card-bg);
+    border: none;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary-custom {
+    background-color: var(--primary-color);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: white;
+    padding: 0.5rem 1.25rem;
+    font-weight: 500;
+}
+
+.btn-primary-custom:hover {
+    background-color: #172554;
+    color: white;
+}
+
+/* --- 🖨️ Clean Thermal Receipt Screen Styling --- */
+#thermal-receipt-print-area {
+    display: none; /* Keeps it completely hidden on screen during normal billing */
+}
+
+/* Styles applied specifically when the temporary window formats the print page */
+.print-window-body {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 13px;
+    color: #000000;
+    line-height: 1.4;
+    padding: 10px;
+    width: 76mm; /* Perfect fit for standard thermal rolls */
+}
+.print-window-body .receipt-header { text-align: center; margin-bottom: 5px; }
+.print-window-body .receipt-header h2 { margin: 0; font-size: 20px; font-weight: bold; }
+.print-window-body .receipt-header p { margin: 2px 0; font-size: 12px; }
+.print-window-body .line-break { border-bottom: 1px dashed #000000; margin: 8px 0; height: 1px; }
+.print-window-body .receipt-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.print-window-body .receipt-table th { border-bottom: 1px dashed #000000; padding: 4px 0; font-size: 12px; font-weight: bold; text-align: left; }
+.print-window-body .receipt-table td { padding: 4px 0; font-size: 12px; vertical-align: top; }
+.print-window-body .receipt-totals { font-size: 13px; margin-top: 5px; }
+.print-window-body .total-row { display: flex; justify-content: space-between; margin: 3px 0; }
+.print-window-body .grand-total { font-weight: bold; font-size: 15px; border-top: 1px solid #000000; padding-top: 5px; }
+.print-window-body .receipt-footer { text-align: center; margin-top: 15px; font-size: 11px; }
+.print-window-body .receipt-footer .thanks { font-weight: bold; font-size: 13px; margin: 5px 0; }

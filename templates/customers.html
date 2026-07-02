@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Customers | NK Fashion POS{% endblock %}
+{% block page_title %}Customer Directory & Loyalty Ledger{% endblock %}
+
+{% block content %}
+<!-- 📊 Loyalty & Retention Metric Scorecards -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card card-custom p-3 bg-white d-flex flex-row align-items-center gap-3">
+            <div class="rounded p-3 text-primary bg-primary-subtle" style="background-color: rgba(30, 58, 138, 0.1) !important; color: var(--primary-color) !important;">
+                <i class="fa-solid fa-users fa-xl"></i>
+            </div>
+            <div>
+                <span class="text-muted small d-block">Registered Customers</span>
+                <!-- ✅ Live Account Metric Total -->
+                <h5 class="fw-bold mb-0">{{ total_customers }} Accounts</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card card-custom p-3 bg-white d-flex flex-row align-items-center gap-3">
+            <div class="rounded p-3 text-success bg-success-subtle" style="background-color: rgba(22, 163, 74, 0.1) !important; color: var(--success-color) !important;">
+                <i class="fa-solid fa-star fa-xl"></i>
+            </div>
+            <div>
+                <span class="text-muted small d-block">Total Loyalty Points Issued</span>
+                <!-- ✅ Live Loyalty Points Accumulated -->
+                <h5 class="fw-bold mb-0">{{ "{:,}".format(total_points) }} Pts</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card card-custom p-3 bg-white d-flex flex-row align-items-center gap-3">
+            <div class="rounded p-3 text-warning bg-warning-subtle" style="background-color: rgba(245, 158, 11, 0.1) !important; color: var(--warning-color) !important;">
+                <i class="fa-solid fa-basket-shopping fa-xl"></i>
+            </div>
+            <div>
+                <span class="text-muted small d-block">Repeat Purchase Rate</span>
+                <!-- ✅ Live Retention Calculations Percentage -->
+                <h5 class="fw-bold mb-0">{{ repeat_rate }}%</h5>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🛠️ Search Filter & Registration Controls -->
+<div class="card card-custom p-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-3 mb-4">
+        <div class="position-relative flex-grow-1" style="max-width: 400px;">
+            <span class="position-absolute top-50 start-0 translate-middle-y ps-3 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" id="customer-filter" class="form-control bg-light ps-5" placeholder="Search by mobile number or name...">
+        </div>
+        <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+            <i class="fa-solid fa-user-plus me-1"></i> Register New Customer
+        </button>
+    </div>
+
+    <!-- Active Customers Registry Table -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-muted small text-uppercase">
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Mobile Number</th>
+                    <th>Email Address</th>
+                    <th class="text-center">Loyalty Points Balance</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="customer-list-tbody" style="font-size: 0.9rem;">
+                <!-- ✅ Dynamic Jinja Row Interleaving Matrix Setup -->
+                {% if customers %}
+                    {% for customer in customers %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-dark">{{ customer.name }}</div>
+                            <small class="text-muted">Joined: {{ customer.created_at }}</small>
+                        </td>
+                        <td class="fw-semibold text-secondary">{{ customer.phone }}</td>
+                        <td class="text-muted">{{ customer.email if customer.email else 'N/A' }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 rounded-pill">
+                                <i class="fa-solid fa-award me-1"></i> {{ customer.loyalty_balance }} Pts
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-light text-muted" title="View Purchase History"><i class="fa-solid fa-history"></i></button>
+                                <button class="btn btn-light text-muted" title="Edit Info"><i class="fa-solid fa-pen"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No records registered in database yet.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 👥 Add Customer Registration Modal -->
+<div class="modal fade" id="addCustomerModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg); overflow: hidden;">
+            <div class="modal-header border-0 text-white p-4" style="background-color: var(--primary-color);">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2"></i> Register New Customer Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/customers" method="POST" autocomplete="off">
+                <div class="modal-body p-4 bg-light">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold">Mobile Number (10 Digits) *</label>
+                        <!-- 🛠️ Fixed: Appended explicit 'name="phone"' key attribute handler -->
+                        <input type="tel" name="phone" pattern="[0-9]{10}" class="form-control border-0 bg-white shadow-sm py-2" placeholder="e.g. 9876543210" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold">Customer Full Name *</label>
+                        <!-- 🛠️ Fixed: Appended explicit 'name="name"' key attribute handler -->
+                        <input type="text" name="name" class="form-control border-0 bg-white shadow-sm py-2" placeholder="e.g. Amit Patel" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-secondary small fw-semibold">Email Address (Optional)</label>
+                        <!-- 🛠️ Fixed: Appended explicit 'name="email"' key attribute handler -->
+                        <input type="email" name="email" class="form-control border-0 bg-white shadow-sm py-2" placeholder="e.g. amit@example.com">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 bg-white d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-light px-4 border" data-bs-dismiss="modal">Discard</button>
+                    <button type="submit" class="btn btn-primary-custom px-4"><i class="fa-solid fa-circle-check me-1"></i> Register Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

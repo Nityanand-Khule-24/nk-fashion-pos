@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory | NK Fashion POS{% endblock %}
+{% block page_title %}Master Inventory Ledger{% endblock %}
+
+{% block content %}
+<!-- 🏷️ Top Analytics Metric Summary Row -->
+<div class="row g-4 mb-4">
+    <!-- Card 1: Total Stock Valuation -->
+    <div class="col-12 col-md-4">
+        <div class="card card-custom p-3 bg-white d-flex flex-row align-items-center gap-3">
+            <div class="rounded p-3 text-primary" style="background-color: rgba(30, 58, 138, 0.1); color: var(--primary-color);">
+                <i class="fa-solid fa-indian-rupee-sign fa-xl"></i>
+            </div>
+            <div>
+                <span class="text-muted small d-block">Total Stock Value (Cost)</span>
+                <h5 class="fw-bold mb-0">₹{{ "{:,.2f}".format(total_value) }}</h5>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Total Quantity Volume -->
+    <div class="col-12 col-md-4">
+        <div class="card card-custom p-3 bg-white d-flex flex-row align-items-center gap-3">
+            <div class="rounded p-3 text-success" style="background-color: rgba(22, 163, 74, 0.1); color: var(--success-color);">
+                <i class="fa-solid fa-boxes-stacked fa-xl"></i>
+            </div>
+            <div>
+                <span class="text-muted small d-block">Total Units Hand</span>
+                <h5 class="fw-bold mb-0">{{ total_units }} Pieces</h5>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Critical Level Shortages -->
+    <div class="col-12 col-md-4">
+        <div class="card card-custom p-3 bg-white d-flex flex-row align-items-center gap-3">
+            <div class="rounded p-3 {% if low_stock_alerts > 0 %}text-danger{% else %}text-muted{% endif %}" style="background-color: {% if low_stock_alerts > 0 %}rgba(220, 38, 38, 0.1){% else %}rgba(15, 23, 42, 0.05){% endif %};">
+                <i class="fa-solid fa-triangle-exclamation fa-xl"></i>
+            </div>
+            <div>
+                <span class="text-muted small d-block">Reorder Alerts Shortage</span>
+                <h5 class="fw-bold mb-0 {% if low_stock_alerts > 0 %}text-danger{% endif %}">{{ low_stock_alerts }} Variants</h5>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 📦 Main Catalog Stock Ledger Table Grid -->
+<div class="card card-custom p-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-3 mb-4">
+        <div class="position-relative flex-grow-1" style="max-width: 400px;">
+            <span class="position-absolute top-50 start-0 translate-middle-y ps-3 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" id="inventory-search" class="form-control bg-light ps-5" placeholder="Filter stock items by name...">
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-muted small text-uppercase">
+                <tr>
+                    <th>Product Item Descriptor</th>
+                    <th class="text-center">Variant Spec</th>
+                    <th class="text-end">Base Price</th>
+                    <th class="text-center">Stock Volume Status</th>
+                    <th class="text-end">Quick Update Action</th>
+                </tr>
+            </thead>
+            <tbody id="inventory-list-tbody" style="font-size: 0.9rem;">
+                {% if inventory_items %}
+                    {% for item in inventory_items %}
+                    <tr>
+                        <td class="fw-bold text-dark">{{ item.name }}</td>
+                        <td class="text-center"><span class="badge bg-light text-dark border">{{ item.size }} / {{ item.color }}</span></td>
+                        <td class="text-end fw-medium">₹{{ "%.2f"|format(item.base_price) }}</td>
+                        <td class="text-center">
+                            {% if item.stock_qty <= 0 %}
+                                <span class="badge bg-danger text-white px-2.5 py-1 rounded-pill">Out of Stock (0)</span>
+                            {% elif item.stock_qty <= 5 %}
+                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2.5 py-1 rounded-pill">Low Stock ({{ item.stock_qty }})</span>
+                            {% else %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 rounded-pill">Good ({{ item.stock_qty }})</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <!-- Quick Inline Stock Allocation Form Adjustment -->
+                            <form action="/inventory" method="POST" class="d-flex justify-content-end align-items-center gap-1">
+                                <input type="hidden" name="variant_id" value="{{ item.variant_id }}">
+                                <input type="number" name="stock_qty" value="{{ item.stock_qty }}" class="form-control text-center py-1 px-1" style="width: 70px; font-size: 0.85rem; height: 31px;" min="0" required>
+                                <button type="submit" class="btn btn-sm btn-dark px-2 py-1" style="height: 31px;" title="Save Stock Count">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No catalog variants registered in system database profile.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 🔍 Real-time Frontend Search Filtering Engine
+    document.getElementById('inventory-search').addEventListener('input', function(e) {
+        const query = e.target.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#inventory-list-tbody tr');
+        
+        rows.forEach(row => {
+            const itemName = row.cells[0]?.textContent.toLowerCase() || '';
+            if (itemName.includes(query)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

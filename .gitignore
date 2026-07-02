@@ -1,0 +1,5 @@
+dataset/
+attack_logs.csv
+__pycache__/
+*.pyc
+.env

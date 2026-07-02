@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NK FASHION - Secure Authentication</title>
+    <!-- 🟢 Bootstrap 5 CSS Core -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 🟢 Font Awesome Web Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 15px;
+        }
+        .login-card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            background: #ffffff;
+            overflow: hidden;
+            max-width: 400px;
+            width: 100%;
+        }
+        .brand-header {
+            background-color: #1e293b;
+            color: #ffffff;
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+        .brand-logo {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: #38bdf8;
+        }
+        .form-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+        }
+        /* 🎨 Custom Bootstrap Input Styling Overrides */
+        .input-group-text {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            color: #94a3b8;
+        }
+        .form-control {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            font-size: 0.95rem;
+            padding: 0.6rem 0.75rem;
+        }
+        .form-control:focus {
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+            border-color: #38bdf8;
+        }
+        .btn-primary-custom {
+            background-color: #0f172a;
+            color: #ffffff;
+            border: none;
+            padding: 0.7rem;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        .btn-primary-custom:hover {
+            background-color: #1e293b;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <!-- Brand Title Section -->
+    <div class="brand-header">
+        <div class="brand-logo">
+            <i class="fa-solid fa-shirt"></i>
+        </div>
+        <h4 class="fw-bold m-0 tracking-wide text-uppercase" style="letter-spacing: 1px;">NK FASHION</h4>
+        <p class="text-white-50 small m-0 mt-1">Store Billing Terminal Authentication</p>
+    </div>
+
+    <!-- Main Card Body Container -->
+    <div class="p-4">
+        <form action="/" method="POST">
+            
+            <!-- Jinja Flash Notification Gate -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-info d-flex align-items-center small py-2 mb-3 border-0 rounded-3 text-dark bg-light" role="alert">
+                     <i class="fa-solid fa-circle-info text-primary me-2"></i>
+                     <div>{{ message }}</div>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <!-- Username Input Field Block -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">User Operator Name</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-user-shield"></i></span>
+                    <input type="text" name="username" class="form-control" placeholder="e.g. admin" required autocomplete="off">
+                </div>
+            </div>
+
+            <!-- Password Input Field Block -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">Secret Key Token Pass</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <!-- Submission Button Grid -->
+            <button type="submit" class="btn btn-primary-custom w-100 fw-bold text-uppercase tracking-wider rounded-3 shadow-sm mb-2">
+                Authenticate Session <i class="fa-solid fa-right-to-bracket ms-1"></i>
+            </button>
+        </form>
+    </div>
+    
+    <!-- Footer Branding Wrapper -->
+    <div class="bg-light text-center py-3 border-top text-muted small" style="font-size: 0.75rem;">
+        &copy; 2026 NK Fashion System Group
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS Execution Stack Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
